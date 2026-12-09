@@ -4,7 +4,9 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import se.sprinto.hakan.moviejpa.model.Movie;
+import se.sprinto.hakan.moviejpa.model.Student;
 import se.sprinto.hakan.moviejpa.repository.MovieRepository;
+import se.sprinto.hakan.moviejpa.repository.StudentRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -12,25 +14,93 @@ import java.util.Optional;
 @SpringBootApplication
 public class MovieJpaApplication implements CommandLineRunner {
     private final MovieRepository movieRepository;
+    private final StudentRepository studentRepository;
 
     //Anropas av Spring
-    public MovieJpaApplication(MovieRepository movieRepository) {
+    public MovieJpaApplication(MovieRepository movieRepository, StudentRepository studentRepository) {
         this.movieRepository = movieRepository;
+        this.studentRepository = studentRepository;
     }
 
 
     public static void main(String[] args) {
+        //applikationen startar
+        //Spring startar upp en applikations-kontext
+        //den läser in värden från application.properties
+        //den skapar upp en connection pool mot vår databas
+        //den scannar vår applikation efter annoterade klasser
+        //skapar även instanser av inbyggda Spring-klasser
+
+        //dependency injection för att koppla ihop annoterade klasser
         SpringApplication.run(MovieJpaApplication.class, args);
     }
 
+    /*
+        run-metod för eftermiddagens code along
+        run-metod för förmiddagens code along finns längre ned här i samma klass
+     */
     @Override
-    public void run(String... args) {
-        createMovie();
-        findAndUpdateMovie();
-        createInception();
-        findAndDeleteMovie();
-        findMoviesByTitle();
+    public void run(String... args) throws Exception {
+        //1. spara en student
+        //saveStudent(new Student("Kalle", "Persson"));
+
+        //2. hämta alla studenter
+        for (Student student : getStudents()) {
+            IO.println(student);
+        }
+        //3. hämta en student
+        Optional<Student> optionalStudent = getStudent(1L);
+        if (optionalStudent.isEmpty()) {
+            //ingen student hittad
+            IO.println("Ingen student hittad");
+        } else {
+            //studenten hittad
+            Student student = optionalStudent.get();
+            //uppdatera firstName
+            student.setFirstName("Lasse");
+            //uppdatera denna student i databasen
+            //genererar en UPDATE student SET firstname=?, lastname=? WHERE id=?
+            saveOrUpdateStudent(student);
+        }
     }
+
+    //Sparar en ny student till databasen - en INSERT i tabellen utförs
+    //Eller: uppdaterar en befintlig student (om instansen har ett id som finns i db)
+    private void saveOrUpdateStudent(Student student) {
+        studentRepository.save(student);
+    }
+
+    //Returnerar alla studenter i en lista
+    private List<Student> getStudents() {
+        //SELECT * FROM student utförs med metoden findAll()
+        //Hibernate mappar varje rad i databasen till instanser av Student
+        //och skapar en lista med studenter
+        return studentRepository.findAll();
+    }
+
+    private Optional<Student> getStudent(Long id) {
+        //anropa findById i studentRepository
+        //den returnerar en enda student med angivet ID
+        //genererar SELECT * FROM student WHERE id = ?
+        //Hibernate mappar raden (om den hittas) till en instans av Student
+        return studentRepository.findById(id);
+    }
+
+
+    /*
+        Koden från förmiddagens code-along här nedanför
+        Avkommentera run-metoden nedan för att köra den koden
+        Då måste du även kommentera bort run-metoden som ligger längre upp här i samma klass
+     */
+
+//    @Override
+//    public void run(String... args) {
+//        createMovie();
+//        findAndUpdateMovie();
+//        createInception();
+//        findAndDeleteMovie();
+//        findMoviesByTitle();
+//    }
 
     private void createMovie() {
         // Skapa ett nytt Movie-objekt som ännu saknar id.
