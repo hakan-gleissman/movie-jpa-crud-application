@@ -16,10 +16,12 @@ public class MovieJpaApplication implements CommandLineRunner {
     private final MovieRepository movieRepository;
     private final StudentRepository studentRepository;
 
+
     //Anropas av Spring
     public MovieJpaApplication(MovieRepository movieRepository, StudentRepository studentRepository) {
         this.movieRepository = movieRepository;
         this.studentRepository = studentRepository;
+
     }
 
 
@@ -41,27 +43,41 @@ public class MovieJpaApplication implements CommandLineRunner {
      */
     @Override
     public void run(String... args) throws Exception {
+        List<Student> studentList =
+                studentRepository.searchByLastName("Gleissman");
+        for (Student student : studentList) {
+            IO.println(student);
+        }
+
         //1. spara en student
         //saveStudent(new Student("Kalle", "Persson"));
 
+
         //2. hämta alla studenter
         for (Student student : getStudents()) {
-            IO.println(student);
+            //IO.println(student);
         }
         //3. hämta en student
-        Optional<Student> optionalStudent = getStudent(1L);
+        Optional<Student> optionalStudent = getStudent(7L);
         if (optionalStudent.isEmpty()) {
             //ingen student hittad
-            IO.println("Ingen student hittad");
+            //IO.println("Ingen student hittad");
         } else {
             //studenten hittad
             Student student = optionalStudent.get();
             //uppdatera firstName
-            student.setFirstName("Lasse");
+            //student.setFirstName("Lasse");
             //uppdatera denna student i databasen
             //genererar en UPDATE student SET firstname=?, lastname=? WHERE id=?
             saveOrUpdateStudent(student);
+            //nedan kodrad tar bort studenten istället för att uppdatera
+            //deleteStudent(student);
         }
+    }
+
+    //SQL som utförs: DELETE FROM student WHERE id = ?
+    private void deleteStudent(Student student) {
+        studentRepository.delete(student);
     }
 
     //Sparar en ny student till databasen - en INSERT i tabellen utförs
